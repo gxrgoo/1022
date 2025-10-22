@@ -1,0 +1,150 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Raktár</title>
+</head>
+<style>
+    body {
+        font-family: sans-serif;
+        margin: 40px auto;
+        max-width: 600px;
+    }
+
+    h1 {
+        color: green;
+    }
+
+    form {
+        margin-bottom: 20px;
+    }
+
+    input,
+    select {
+        padding: 6px;
+        margin: 5px 0;
+        width: 100%;
+    }
+
+    button {
+        padding: 8px 12px;
+        margin-top: 10px;
+        cursor: pointer;
+    }
+
+    table {
+        width: 100%;
+        border-collapse: collapse;
+        margin-top: 20px;
+    }
+
+    th,
+    td {
+        border: 1px solid #ccc;
+        padding: 8px;
+        text-align: center;
+    }
+
+    th {
+        background: #eaffea;
+    }
+
+    tr:nth-child(even) {
+        background: #f9f9f9;
+    }
+</style>
+
+<body>
+    <h1>Raktár</h1>
+    <form id="termekform">
+        <input type="hidden" id="id">
+        <label>Név: <input type="text" id="nev" required></label>
+        <label>Típus:
+            <select id="tipus" required>
+                <option value="" disabled selected>Válasszon típust</option>
+                <option value="Zöldség">Zöldség</option>
+                <option value="Gyümölcs">Gyümölcs</option>
+            </select>
+
+        </label>
+        <label>Mennyiség: <input type="number" step="0.1" id="mennyiseg" required></label>
+        <button type="submit">Mentés</button>
+    </form>
+    <table id="termektabla">
+        <thead>
+            <tr>
+                <th>Név</th>
+                <th>Típus</th>
+                <th>Mennyiség</th>
+                <th>Műveletek</th>
+            </tr>
+        </thead>
+        <tbody id="tabla">
+
+        </tbody>
+
+
+    </table>
+
+    <script>
+        const API = 'http://localhost:4000/api/termekek';
+
+        const termekForm = document.getElementById('termekform');
+        const tablaBody = document.getElementById('tabla');
+        async function frissit() {
+            const res = await fetch(API);
+            const data = await res.json();
+            tablaBody.innerHTML = data.map(t => `
+                <tr>
+                    <td>${t.nev}</td>
+                    <td>${t.tipus}</td>
+                    <td>${t.mennyiseg}</td>
+                    <td>
+                        <button onclick="szerkeszt(${t.id})">Szerkeszt</button>
+                        <button onclick="deleteTermek(${t.id})">Töröl</button>
+                    </td>
+                </tr>
+            `).join('');
+            
+        }
+        form.addEventListener('submit', async (e) => {
+            e.preventDefault();
+            const id = document.getElementById('id').value;
+            const adat = {
+                nev: document.getElementById('nev').value.trim(),
+                tipus: document.getElementById('tipus').value,
+                mennyiseg: document.getElementById('mennyiseg').value
+            }
+            if (id) {
+                res = await fetch(`${API}/${id}`, {
+                    method: 'PUT',
+                    headers: {
+                        'Content-Type': 'application/json'
+                    },
+                    body: JSON.stringify(adat)
+                });
+
+            } else {
+                res = await fetch(API, {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json'
+                    },
+                    body: JSON.stringify(adat)
+                });
+            }
+            await res.json();
+            termekForm.reset();
+            frissit();
+            
+
+            
+
+        });
+        
+    </script>
+</body>
+
+</html>
